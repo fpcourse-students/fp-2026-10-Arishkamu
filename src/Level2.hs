@@ -25,7 +25,12 @@ sugared readRow mark = do
   pure (offset + sum rest)
 
 desugared :: MonadFail m => m [Int] -> m () -> m Int
-desugared = todo "desugared"
+desugared readRow mark =
+  readRow >>= \case
+    [x, y] ->
+      mark >>
+      let offset = x + y in readRow >>= (\rest -> pure (offset + sum rest))
+    _      -> fail "UB"
 
 
 -- 2.2. Разные операции над компонентами Point.
@@ -35,10 +40,15 @@ desugared = todo "desugared"
 -- sumAndMult (Point 2 3) (Point 5 7) == Point 7 21
 
 isFirstComponent :: Point Bool
-isFirstComponent = todo "isFirstComponent"
+isFirstComponent = Point True False
 
 sumAndMult :: Num a => Point a -> Point a -> Point a
-sumAndMult = todo "sumAndMult"
+sumAndMult p1 p2 = do
+   a <- p1
+   b <- p2
+   ifc <- isFirstComponent
+   let f = if ifc then (+) else (*)
+   return $ f a b
 
 
 -- 2.3. Пифагоровы тройки.
@@ -48,12 +58,17 @@ sumAndMult = todo "sumAndMult"
 -- [(5, 4, 3), (10, 8, 6), (13, 12, 5), (15, 12, 9), (17, 15, 8)]
 
 edges1 :: [(Int, Int, Int)]
-edges1 = todo "edges1"
+edges1 = do
+  c <- [1..]
+  a <- [1..c]
+  b <- [1..a]
+  guard (c * c == a * a + b * b)
+  return (c, a, b)
 
 -- Запишите тот же перебор через list comprehension.
 
 edges2 :: [(Int, Int, Int)]
-edges2 = todo "edges2"
+edges2 = [(c, a, b) | c <- [1..], a <- [1..c], b <- [1..a], c * c == a * a + b * b]
 
 
 -- 2.4. Центр масс.
